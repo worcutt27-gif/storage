@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paper Trading Practice</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        background-color: #f7f7f8;
+        color: #1f2430;
+      }
+
+      body {
+        margin: 0;
+        background: #f7f7f8;
+      }
+
+      main {
+        display: grid;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        max-width: 960px;
+        margin: 0 auto 2rem auto;
+      }
+
+      .app-header,
+      .app-footer {
+        background: #1f4b99;
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+      }
+
+      .subtitle {
+        margin: 0.75rem auto 0;
+        max-width: 42rem;
+      }
+
+      section {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        box-shadow: 0 6px 20px rgba(31, 36, 48, 0.08);
+      }
+
+      .summary-row,
+      .field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0.75rem;
+        gap: 1rem;
+      }
+
+      .summary-row:first-of-type,
+      .field:first-of-type {
+        margin-top: 0;
+      }
+
+      .label {
+        font-weight: 500;
+        color: #3a3f4b;
+      }
+
+      .value {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+
+      .field span {
+        flex: 1;
+      }
+
+      .field input,
+      .field select {
+        flex: 1.5;
+        padding: 0.5rem 0.75rem;
+        font-size: 1rem;
+        border: 1px solid #d2d6e1;
+        border-radius: 0.5rem;
+      }
+
+      button.primary,
+      button.secondary {
+        margin-top: 1rem;
+        padding: 0.65rem 1.25rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      button.primary {
+        background: #1f4b99;
+        color: white;
+      }
+
+      button.secondary {
+        background: transparent;
+        color: #1f4b99;
+        border: 1px solid currentColor;
+        margin-left: 0.75rem;
+      }
+
+      button.primary:hover {
+        background: #173a77;
+      }
+
+      button.secondary:hover {
+        background: rgba(31, 75, 153, 0.1);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.75rem;
+      }
+
+      thead {
+        background: #f0f3fb;
+      }
+
+      td,
+      th {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #e2e5ef;
+      }
+
+      tr.empty td {
+        text-align: center;
+        color: #6b7280;
+      }
+
+      .hint {
+        margin-top: 0.5rem;
+        color: #6b7280;
+      }
+
+      .history-list {
+        margin: 0.75rem 0 0;
+        padding-left: 1.25rem;
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .history-list .empty {
+        list-style: none;
+        color: #6b7280;
+      }
+
+      .form-message {
+        margin-top: 0.75rem;
+        font-weight: 600;
+      }
+
+      .form-message.error {
+        color: #c02626;
+      }
+
+      .form-message.success {
+        color: #1f7a45;
+      }
+
+      @media (max-width: 640px) {
+        main {
+          padding: 1rem;
+        }
+
+        .field {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .field input,
+        .field select {
+          width: 100%;
+        }
+
+        button.secondary {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Paper Trading Practice</h1>
+      <p class="subtitle">
+        Copy this single file into PyCharm, open it in your browser, and use fake money to
+        rehearse buy or sell orders.
+      </p>
+    </header>
+
+    <main>
+      <section class="summary" aria-labelledby="account-summary">
+        <h2 id="account-summary">Account summary</h2>
+        <div class="summary-row">
+          <p class="label">Starting cash:</p>
+          <p class="value" id="starting-cash">$0.00</p>
+        </div>
+        <div class="summary-row">
+          <p class="label">Cash on hand:</p>
+          <p class="value" id="cash-balance">$0.00</p>
+        </div>
+        <div class="summary-row">
+          <p class="label">Portfolio value:</p>
+          <p class="value" id="portfolio-value">$0.00</p>
+        </div>
+      </section>
+
+      <section class="trade" aria-labelledby="trade-form-heading">
+        <h2 id="trade-form-heading">Submit a trade</h2>
+        <form id="trade-form">
+          <label class="field">
+            <span>Symbol (letters only)</span>
+            <input id="symbol" name="symbol" maxlength="5" placeholder="AAPL" required />
+          </label>
+          <label class="field">
+            <span>Shares</span>
+            <input id="shares" name="shares" type="number" min="1" step="1" required />
+          </label>
+          <label class="field">
+            <span>Price per share</span>
+            <input id="price" name="price" type="number" min="0.01" step="0.01" required />
+          </label>
+          <label class="field">
+            <span>Action</span>
+            <select id="action" name="action">
+              <option value="buy">Buy</option>
+              <option value="sell">Sell</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">Submit trade</button>
+          <button type="button" id="reset" class="secondary">Reset account</button>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="portfolio" aria-labelledby="portfolio-heading">
+        <h2 id="portfolio-heading">Current holdings</h2>
+        <p class="hint">Values are based on the last trade price you entered.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col">Shares</th>
+              <th scope="col">Average price</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-body">
+            <tr class="empty">
+              <td colspan="4">No holdings yet. Place a buy trade to get started.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="history" aria-labelledby="history-heading">
+        <h2 id="history-heading">Trade history</h2>
+        <ol id="history-list" class="history-list">
+          <li class="empty">Your trades will appear here.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Everything here is fake money. Use it to learn without risk.</p>
+    </footer>
+
+    <script>
+      const STARTING_CASH = 10000;
+
+      const state = {
+        startingCash: STARTING_CASH,
+        cash: STARTING_CASH,
+        holdings: new Map(),
+        history: [],
+      };
+
+      const elements = {
+        startingCash: document.querySelector('#starting-cash'),
+        cashBalance: document.querySelector('#cash-balance'),
+        portfolioValue: document.querySelector('#portfolio-value'),
+        portfolioBody: document.querySelector('#portfolio-body'),
+        historyList: document.querySelector('#history-list'),
+        form: document.querySelector('#trade-form'),
+        message: document.querySelector('#form-message'),
+        reset: document.querySelector('#reset'),
+      };
+
+      function formatMoney(value) {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+        }).format(value);
+      }
+
+      function renderSummary() {
+        elements.startingCash.textContent = formatMoney(state.startingCash);
+        elements.cashBalance.textContent = formatMoney(state.cash);
+
+        let total = 0;
+        for (const holding of state.holdings.values()) {
+          total += holding.shares * holding.lastPrice;
+        }
+        elements.portfolioValue.textContent = formatMoney(total);
+      }
+
+      function renderPortfolio() {
+        const rows = [];
+        for (const [symbol, holding] of state.holdings.entries()) {
+          rows.push(`
+            <tr>
+              <td>${symbol}</td>
+              <td>${holding.shares}</td>
+              <td>${formatMoney(holding.totalCost / holding.shares)}</td>
+              <td>${formatMoney(holding.shares * holding.lastPrice)}</td>
+            </tr>
+          `);
+        }
+
+        if (rows.length === 0) {
+          elements.portfolioBody.innerHTML = `
+            <tr class="empty">
+              <td colspan="4">No holdings yet. Place a buy trade to get started.</td>
+            </tr>
+          `;
+        } else {
+          elements.portfolioBody.innerHTML = rows.join('');
+        }
+      }
+
+      function renderHistory() {
+        if (state.history.length === 0) {
+          elements.historyList.innerHTML = '<li class="empty">Your trades will appear here.</li>';
+          return;
+        }
+
+        const items = state.history
+          .slice()
+          .reverse()
+          .map((entry) => {
+            const { timestamp, action, symbol, shares, price, total } = entry;
+            return `
+              <li>
+                <strong>${timestamp}</strong>: ${action.toUpperCase()} ${shares} ${symbol} @ ${formatMoney(price)} (${formatMoney(total)})
+              </li>
+            `;
+          });
+
+        elements.historyList.innerHTML = items.join('');
+      }
+
+      function showMessage(message, type = 'success') {
+        elements.message.textContent = message;
+        elements.message.className = `form-message ${type}`;
+      }
+
+      function clearMessage() {
+        elements.message.textContent = '';
+        elements.message.className = 'form-message';
+      }
+
+      function handleTradeSubmit(event) {
+        event.preventDefault();
+        clearMessage();
+
+        const formData = new FormData(elements.form);
+        const symbolInput = (formData.get('symbol') || '').toString().trim();
+        const symbol = symbolInput.toUpperCase();
+        const shares = Number(formData.get('shares'));
+        const price = Number(formData.get('price'));
+        const action = formData.get('action');
+
+        if (!/^[A-Z]+$/.test(symbol)) {
+          showMessage('Symbol must contain letters only.', 'error');
+          return;
+        }
+
+        if (!Number.isInteger(shares) || shares <= 0) {
+          showMessage('Enter a whole number of shares greater than zero.', 'error');
+          return;
+        }
+
+        if (!Number.isFinite(price) || price <= 0) {
+          showMessage('Enter a price greater than zero.', 'error');
+          return;
+        }
+
+        const total = shares * price;
+
+        if (action === 'buy') {
+          if (total > state.cash) {
+            showMessage('Not enough cash for that trade.', 'error');
+            return;
+          }
+
+          const existing = state.holdings.get(symbol) || {
+            shares: 0,
+            totalCost: 0,
+            lastPrice: price,
+          };
+
+          existing.shares += shares;
+          existing.totalCost += total;
+          existing.lastPrice = price;
+
+          state.holdings.set(symbol, existing);
+          state.cash -= total;
+        } else if (action === 'sell') {
+          const existing = state.holdings.get(symbol);
+
+          if (!existing || existing.shares < shares) {
+            showMessage('You do not own enough shares to sell.', 'error');
+            return;
+          }
+
+          const averageCost = existing.totalCost / existing.shares;
+          existing.shares -= shares;
+          existing.totalCost -= averageCost * shares;
+          existing.lastPrice = price;
+          state.cash += total;
+
+          if (existing.shares === 0) {
+            state.holdings.delete(symbol);
+          } else {
+            state.holdings.set(symbol, existing);
+          }
+        }
+
+        state.history.push({
+          timestamp: new Date().toLocaleString(),
+          action,
+          symbol,
+          shares,
+          price,
+          total,
+        });
+
+        elements.form.reset();
+        renderSummary();
+        renderPortfolio();
+        renderHistory();
+        showMessage('Trade recorded.');
+      }
+
+      function resetAccount() {
+        state.cash = state.startingCash;
+        state.holdings.clear();
+        state.history = [];
+        elements.form.reset();
+        clearMessage();
+        renderSummary();
+        renderPortfolio();
+        renderHistory();
+      }
+
+      elements.form.addEventListener('submit', handleTradeSubmit);
+      elements.reset.addEventListener('click', resetAccount);
+
+      renderSummary();
+      renderPortfolio();
+      renderHistory();
+    </script>
+  </body>
+</html>
