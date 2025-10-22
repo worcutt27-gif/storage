@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Paper Trading</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Simple Paper Trading</h1>
+      <p class="subtitle">
+        Practice buying and selling stocks with pretend money. Fill out the form, hit
+        <strong>Submit trade</strong>, and watch your balance change.
+      </p>
+    </header>
+
+    <main>
+      <section class="summary" aria-labelledby="account-summary">
+        <h2 id="account-summary">Account summary</h2>
+        <div class="summary-row">
+          <p class="label">Starting cash:</p>
+          <p class="value" id="starting-cash">$0.00</p>
+        </div>
+        <div class="summary-row">
+          <p class="label">Cash on hand:</p>
+          <p class="value" id="cash-balance">$0.00</p>
+        </div>
+        <div class="summary-row">
+          <p class="label">Portfolio value:</p>
+          <p class="value" id="portfolio-value">$0.00</p>
+        </div>
+      </section>
+
+      <section class="trade" aria-labelledby="trade-form-heading">
+        <h2 id="trade-form-heading">Submit a trade</h2>
+        <form id="trade-form">
+          <label class="field">
+            <span>Symbol (letters only)</span>
+            <input id="symbol" name="symbol" maxlength="5" placeholder="AAPL" required />
+          </label>
+          <label class="field">
+            <span>Shares</span>
+            <input id="shares" name="shares" type="number" min="1" step="1" required />
+          </label>
+          <label class="field">
+            <span>Price per share</span>
+            <input id="price" name="price" type="number" min="0.01" step="0.01" required />
+          </label>
+          <label class="field">
+            <span>Action</span>
+            <select id="action" name="action">
+              <option value="buy">Buy</option>
+              <option value="sell">Sell</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">Submit trade</button>
+          <button type="button" id="reset" class="secondary">Reset account</button>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="portfolio" aria-labelledby="portfolio-heading">
+        <h2 id="portfolio-heading">Current holdings</h2>
+        <p class="hint">Values are based on the last trade price you entered.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col">Shares</th>
+              <th scope="col">Average price</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-body">
+            <tr class="empty">
+              <td colspan="4">No holdings yet. Place a buy trade to get started.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="history" aria-labelledby="history-heading">
+        <h2 id="history-heading">Trade history</h2>
+        <ol id="history-list" class="history-list">
+          <li class="empty">Your trades will appear here.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Everything here is fake money. Use it to learn without risk.</p>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,179 @@
+:root {
+  color-scheme: light dark;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background-color: #f7f7f8;
+  color: #1f2430;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg, #f7f7f8);
+}
+
+main {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  max-width: 960px;
+  margin: 0 auto 2rem auto;
+}
+
+.app-header,
+.app-footer {
+  background: #1f4b99;
+  color: white;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0.75rem auto 0;
+  max-width: 42rem;
+}
+
+section {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 6px 20px rgba(31, 36, 48, 0.08);
+}
+
+.summary-row,
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  gap: 1rem;
+}
+
+.summary-row:first-of-type,
+.field:first-of-type {
+  margin-top: 0;
+}
+
+.label {
+  font-weight: 500;
+  color: #3a3f4b;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.field span {
+  flex: 1;
+}
+
+.field input,
+.field select {
+  flex: 1.5;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #d2d6e1;
+  border-radius: 0.5rem;
+}
+
+button.primary,
+button.secondary {
+  margin-top: 1rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+button.primary {
+  background: #1f4b99;
+  color: white;
+}
+
+button.secondary {
+  background: transparent;
+  color: #1f4b99;
+  border: 1px solid currentColor;
+  margin-left: 0.75rem;
+}
+
+button.primary:hover {
+  background: #173a77;
+}
+
+button.secondary:hover {
+  background: rgba(31, 75, 153, 0.1);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.75rem;
+}
+
+thead {
+  background: #f0f3fb;
+}
+
+td,
+th {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e2e5ef;
+}
+
+tr.empty td {
+  text-align: center;
+  color: #6b7280;
+}
+
+.hint {
+  margin-top: 0.5rem;
+  color: #6b7280;
+}
+
+.history-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.history-list .empty {
+  list-style: none;
+  color: #6b7280;
+}
+
+.form-message {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.form-message.error {
+  color: #c02626;
+}
+
+.form-message.success {
+  color: #1f7a45;
+}
+
+@media (max-width: 640px) {
+  main {
+    padding: 1rem;
+  }
+
+  .field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+  }
+
+  button.secondary {
+    margin-left: 0;
+  }
+}
